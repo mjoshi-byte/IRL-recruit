@@ -1,29 +1,29 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useAction, useToast } from "./client";
+import { useAction } from "./client";
 import { Button, Field, Input, Select, Textarea } from "./ui";
-import { login, changePassword, reassignLeads, assignLeads, saveSettings, updateLeadStatus, updateLeadDetails, updateProfile } from "@/app/actions";
+import { login, reassignLeads, assignLeads, saveSettings, updateLeadStatus, updateLeadDetails, updateProfile } from "@/app/actions";
 import { OUTCOMES, type Lead, type Options, type User } from "@/lib/types";
 
 export function LoginForm({ demo }: { demo: [string, string, string][] }) {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [mobile, setMobile] = useState("");
   const { run, pending } = useAction();
   const router = useRouter();
   return (
     <>
-      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => login(email, password), null, () => router.replace("/dashboard")); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => login(email, mobile), null, () => router.replace("/dashboard")); }}>
         <Field label="Email"><Input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Password"><Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Field label="Password"><Input type="password" required autoComplete="current-password" value={mobile} onChange={(e) => setMobile(e.target.value)} /></Field>
         <Button type="submit" disabled={pending} className="w-full">{pending ? "Signing in…" : "Sign in"}</Button>
       </form>
       {demo.length > 0 && (
         <div className="mt-6 border-t border-slate-200 pt-4">
           <p className="mb-2 text-xs text-slate-500">Demo accounts. Click to fill in:</p>
           <div className="flex flex-wrap gap-1.5">
-            {demo.map(([label, mail, pass]) => (
-              <Button key={mail} variant="secondary" className="!px-2 !py-1 !text-xs" onClick={() => { setEmail(mail); setPassword(pass); }}>{label}</Button>
+            {demo.map(([label, mail, phone]) => (
+              <Button key={mail} variant="secondary" className="!px-2 !py-1 !text-xs" onClick={() => { setEmail(mail); setMobile(phone); }}>{label}</Button>
             ))}
           </div>
         </div>
@@ -54,7 +54,7 @@ export function StatusForm({ lead, options }: { lead: Lead; options: Options }) 
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   const stage = options.calling_status.find((o) => o.value === form.status)?.stage;
   return (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => updateLeadStatus(lead.id, form), "Lead updated.", () => set({ feedback: "", outcome: "" })); }}>
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => updateLeadStatus(lead.id, { ...form, jobRole: "" }), "Lead updated.", () => set({ feedback: "", outcome: "" })); }}>
       <Choice label="Calling Status" required value={form.status} list={options.calling_status.map((o) => o.value)} onChange={(status) => set({ status })} />
       <Field label={`Reason if NO${stage === "closed" ? " (required)" : ""}`}>
         {options.reason.length ? (
@@ -65,7 +65,7 @@ export function StatusForm({ lead, options }: { lead: Lead; options: Options }) 
         ) : <Input required={stage === "closed"} maxLength={300} value={form.reason} onChange={(e) => set({ reason: e.target.value })} />}
       </Field>
       <Choice label="Source" value={form.source} list={options.source} onChange={(source) => set({ source })} />
-      <Choice label="Role" value={form.jobRole} list={options.role} onChange={(jobRole) => set({ jobRole })} />
+      <Field label="Role (ask an admin to change it)"><Input disabled value={lead.job_role ?? "—"} /></Field>
       <Choice label="Hiring Location" value={form.location} list={options.location} onChange={(location) => set({ location })} />
       <Field label="Call outcome"><Select value={form.outcome} onChange={(e) => set({ outcome: e.target.value })}><option value="">Not a call</option>{OUTCOMES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
       <Field label="Feedback / notes"><Textarea required rows={3} maxLength={2000} value={form.feedback} onChange={(e) => set({ feedback: e.target.value })} /></Field>
@@ -122,35 +122,11 @@ export function ProfileForms({ name: n, phone: p }: { name: string; phone: strin
   const [phone, setPhone] = useState(p);
   const { run, pending } = useAction();
   return (
-    <>
-      <form className="max-w-lg space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={(e) => { e.preventDefault(); run(() => updateProfile(name, phone), "Profile saved."); }}>
-        <h2 className="text-sm font-semibold">Details</h2>
-        <Field label="Name"><Input required value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Phone (optional)"><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
-        <Button type="submit" disabled={pending}>Save</Button>
-      </form>
-      <ChangePasswordForm />
-    </>
-  );
-}
-
-function ChangePasswordForm() {
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const { run, pending } = useAction();
-  const toast = useToast();
-  return (
-    <form className="mt-4 max-w-lg space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={(e) => {
-      e.preventDefault();
-      if (next !== confirm) return toast("New passwords do not match.", true);
-      run(() => changePassword(current, next), "Password changed.", () => { setCurrent(""); setNext(""); setConfirm(""); });
-    }}>
-      <h2 className="text-sm font-semibold">Change password</h2>
-      <Field label="Current password"><Input type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
-      <Field label="New password"><Input type="password" required minLength={8} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></Field>
-      <Field label="Confirm new password"><Input type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></Field>
-      <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Change password"}</Button>
+    <form className="max-w-lg space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={(e) => { e.preventDefault(); run(() => updateProfile(name, phone), "Profile saved."); }}>
+      <h2 className="text-sm font-semibold">Details</h2>
+      <Field label="Name"><Input required value={name} onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label="Mobile number (you sign in with this)"><Input type="tel" inputMode="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+      <Button type="submit" disabled={pending}>Save</Button>
     </form>
   );
 }

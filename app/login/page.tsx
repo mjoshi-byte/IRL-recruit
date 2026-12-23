@@ -1,22 +1,18 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
-import { DEMO_PASSWORD } from "@/lib/setup.mjs";
+import { DEMO_ACCOUNTS, SEED_DEMO } from "@/lib/setup.mjs";
 import { LoginForm } from "@/components/forms";
 import { Wordmark } from "@/components/brand";
 
-// The one-click demo buttons put every seeded account's password in the page itself — fine on your
-// own machine or LAN, a credential leak to the whole internet once this is reachable publicly.
-// Set SHOW_DEMO_LOGINS=0 before exposing this app, and they disappear (the emails still work to sign
-// in by hand, so keep using "Change password" to get real accounts off the shared demo password).
-const SHOW_DEMO_LOGINS = process.env.SHOW_DEMO_LOGINS !== "0";
+// The one-click demo buttons put the demo accounts' emails and mobile numbers in the page itself — fine
+// on your own machine or LAN, not once this is reachable publicly. Set SHOW_DEMO_LOGINS=0 to hide them.
+// They are always hidden where no demo accounts are seeded (the published app).
+const SHOW_DEMO_LOGINS = SEED_DEMO && process.env.SHOW_DEMO_LOGINS !== "0";
 
 export default async function LoginPage() {
   if (await getUser()) redirect("/dashboard");
-  const demo: [string, string, string][] = SHOW_DEMO_LOGINS ? [
-    ["Super Admin", "superadmin@example.com", DEMO_PASSWORD], ["Admin", "admin@example.com", DEMO_PASSWORD],
-    ["Niveditha", "niveditha@example.com", DEMO_PASSWORD], ["Tanu", "tanu@example.com", DEMO_PASSWORD],
-    ["Interviewer", "interviewer@example.com", DEMO_PASSWORD],
-  ] : [];
+  const demo: [string, string, string][] = SHOW_DEMO_LOGINS
+    ? DEMO_ACCOUNTS.filter((a) => a.button).map((a) => [a.button!, a.email, a.phone]) : [];
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#0b1736] p-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-xl">

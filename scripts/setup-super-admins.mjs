@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { connect } from "../lib/pg.mjs";
 import { SUPER_ADMINS as KEEP, becomeUser, insertAuthUser, setup } from "../lib/setup.mjs";
 
+if (!KEEP.length) throw new Error("Set SUPER_ADMINS_JSON first.");
 const db = connect();
 await setup(db);
 await db.transaction(async (tx) => {

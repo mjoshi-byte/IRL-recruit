@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, Bell, CalendarClock, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, Palette, Settings, Shuffle, SlidersHorizontal, Upload, User, Users, X } from "lucide-react";
+import { BarChart3, Bell, CalendarClock, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, Palette, Shuffle, SlidersHorizontal, Upload, User, Users, X } from "lucide-react";
 import { logout, switchRole } from "@/app/actions";
 import { ThemeOptions } from "./theme";
 import { Avatar } from "./avatar";
@@ -15,7 +15,7 @@ const manage = (users: string, perf: string, reports: string): Item[] => [
   ["/reports", reports, FileText], ["/activity", "Activity Logs", History],
 ];
 const NAV: Record<Role, Item[]> = {
-  super_admin: [...manage("User Management", "Recruiter Performance", "Reports & Analytics"), ["/settings", "Settings", Settings]],
+  super_admin: [...manage("User Management", "Recruiter Performance", "Reports & Analytics")],
   admin: manage("Team", "Performance", "Reports"),
   recruiter: [["/dashboard", "Dashboard", LayoutDashboard], ["/leads", "My Leads", ClipboardList], ["/follow-ups", "Follow-ups", CalendarClock], ["/request-history", "Request History", Inbox],
     ["/history", "Activity History", History], ["/profile", "My Profile", User]],

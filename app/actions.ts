@@ -161,10 +161,6 @@ export async function removeShift(value: string) {
   return act(async (me) => { await call(me.id, "select remove_shift($1)", [value]); });
 }
 
-export async function saveSettings(org: string, adminsCanUpload: boolean) {
-  return act(async (me) => { await call(me.id, "select save_settings($1,$2)", [org, adminsCanUpload]); });
-}
-
 export type ImportRow = Record<string, unknown>;
 export type RowCheck = { i: number; result: "valid" | "duplicate" | "invalid"; errors: string[] };
 

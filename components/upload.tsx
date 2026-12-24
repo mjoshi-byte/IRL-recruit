@@ -99,7 +99,6 @@ export function UploadClient() {
             <span className="text-xs text-slate-500">.xlsx, .xls or .csv · up to 5 MB and 5,000 rows · first sheet only</span>
             <input type="file" accept=".xlsx,.xls,.csv" className="sr-only" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
           </label>
-          <p className="mt-3 text-center text-sm"><a className="text-blue-700 underline" href="/sample-pune-leads.xlsx" download>Download a sample sheet</a></p>
         </Card>
       )}
 

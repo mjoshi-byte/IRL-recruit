@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAction } from "./client";
 import { Button, Field, Input, Select, Textarea } from "./ui";
-import { login, reassignLeads, assignLeads, saveSettings, updateLeadStatus, updateLeadDetails, updateProfile } from "@/app/actions";
+import { login, reassignLeads, assignLeads, updateLeadStatus, updateLeadDetails, updateProfile } from "@/app/actions";
 import { OUTCOMES, type Lead, type Options, type User } from "@/lib/types";
 
 export function LoginForm({ demo }: { demo: [string, string, string][] }) {
@@ -127,19 +127,6 @@ export function ProfileForms({ name: n, phone: p }: { name: string; phone: strin
       <Field label="Name"><Input required value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Mobile number (you sign in with this)"><Input type="tel" inputMode="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
       <Button type="submit" disabled={pending}>Save</Button>
-    </form>
-  );
-}
-
-export function SettingsForm({ org: o, canUpload: c }: { org: string; canUpload: boolean }) {
-  const [org, setOrg] = useState(o);
-  const [canUpload, setCanUpload] = useState(c);
-  const { run, pending } = useAction();
-  return (
-    <form className="max-w-lg space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={(e) => { e.preventDefault(); run(() => saveSettings(org, canUpload), "Settings saved."); }}>
-      <Field label="Organisation name"><Input required value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={canUpload} onChange={(e) => setCanUpload(e.target.checked)} />Allow Admins to upload lead sheets</label>
-      <Button type="submit" disabled={pending}>Save settings</Button>
     </form>
   );
 }
